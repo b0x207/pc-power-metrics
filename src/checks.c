@@ -29,9 +29,7 @@ int check_rapl_enabled() {
     fprintf(stderr, "Checking if RAPl is enabled ... ");
 
     FILE *file = fopen(POWERCAP_DIR "/enabled", "r");
-
     if (NULL == file) {
-        fclose(file);
         fprintf(stderr, "Inconclusive\nFatal error: %s\n", strerror(errno));
         return -2;
     }

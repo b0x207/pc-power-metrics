@@ -20,5 +20,5 @@ meson compile -C build
 
 ## To Do
 
-- Enumerate deeper into zones
+- Enumerate deeper into zones (core and uncore)
 - Display data in structured output

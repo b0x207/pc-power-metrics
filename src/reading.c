@@ -1,4 +1,6 @@
+#include <bits/time.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,19 +17,18 @@ sample_result_t sample(char *zone_path) {
     };
 
     struct timespec start, end;
-    clock_gettime(CLOCK_REALTIME, &start);
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     // We sample 3 values for a more accurate average
     reading_result_t res1 = take_reading(zone_path);
-    sleep(1);
+    usleep(100000);
 
     reading_result_t res2 = take_reading(zone_path);
-    sleep(1);
+    usleep(100000);
 
     reading_result_t res3 = take_reading(zone_path);
-    sleep(1);
 
-    clock_gettime(CLOCK_REALTIME, &end);
+    clock_gettime(CLOCK_MONOTONIC, &end);
 
     if (res1.is_error || res2.is_error || res3.is_error) {
         result.is_error = 1;
@@ -38,14 +39,17 @@ sample_result_t sample(char *zone_path) {
     tdiff += (double) (end.tv_sec - start.tv_sec);
 
     printf("%ld %ld %ld\n", res1.value, res2.value, res3.value);
-    double energy_diff1 = ((double) res2.value - res1.value) / 1E6;
-    double energy_diff2 = ((double) res3.value - res2.value) / 1E6;
-    double energy_avg = (energy_diff1 + energy_diff2) / 2;
-    result.value = energy_avg / tdiff;
+    uint64_t diff1 = res2.value - res1.value;
+    uint64_t diff2 = res3.value - res2.value;
 
-    printf("Time diff: %f\n", tdiff);
-    printf("Energy diffs: %f %f\n", energy_diff1, energy_diff2);
-    printf("Joules: %f\n", energy_avg);
+    double energy_avg = (double) (diff1 + diff2) / 2;
+    double t_avg = tdiff / 2;
+
+    // Conversion to watts
+    result.value = (energy_avg / SI_MICRO_FACTOR) / t_avg;
+
+    printf("Time diff: %f\n", t_avg);
+    printf("Microjoules: %f\n", energy_avg);
 
     return result;
 }
@@ -56,14 +60,13 @@ reading_result_t take_reading(char *zone_path) {
         .is_error = 0
     };
     FILE *energy_file = fopen(zone_path, "r");
-
     if (NULL == energy_file) {
         fprintf(stderr, "Failed to take a reading: %s\n", strerror(errno));
         result.is_error = 1;
         return result;
     }
 
-    fscanf(energy_file, "%ld", &result.value);
+    fscanf(energy_file, "%" SCNu64, &result.value);
 
     if (ferror(energy_file)) {
         fclose(energy_file);

@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
+#define SI_MICRO_FACTOR 1000000
 
 typedef struct reading_result_t {
     uint64_t value;

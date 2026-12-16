@@ -1,6 +1,7 @@
 #ifndef _PC_POWER_METRICS_H_
 #define _PC_POWER_METRICS_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
@@ -15,6 +16,7 @@ typedef struct sample_result_t {
     uint8_t is_error;
 } sample_result_t;
 
+char *get_zone_path(char *base_dir, size_t n, char *file);
 int check_powercap_dir();
 int check_rapl_enabled();
 int enumerate_power_zones(char *base_dir);

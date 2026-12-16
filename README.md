@@ -17,3 +17,8 @@ just build # or just run
 meson setup build
 meson compile -C build
 ```
+
+## To Do
+
+- Enumerate deeper into zones
+- Display data in structured output

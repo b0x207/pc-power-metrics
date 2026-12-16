@@ -37,7 +37,7 @@ int check_rapl_enabled() {
     }
     
     char value;
-    if (fread(&value, 1, 1, file) < 0) {
+    if (fread(&value, 1, 1, file) == 0) {
         fclose(file);
         fprintf(stderr, "Inconclusive\nFatal error while reading: %s\n", strerror(errno));
         return -2;
@@ -55,12 +55,10 @@ int check_rapl_enabled() {
         return -2;
     }
 
-    if ('0' == value) {
-        fprintf(stderr, "No\n");
-        return -1;
-    }
+    if (value == '1')
+        fprintf(stderr, "yes\n");
+    else
+        fprintf(stderr, "no\n");
 
-    fprintf(stderr, "Yes\n");
-
-    return 0;
+    return '1' == value;
 }

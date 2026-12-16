@@ -14,5 +14,6 @@ executable(
   sources,
   include_directories: include_dirs,
   install: true,
-  c_args: ['-Wall', '-Wextra', '-Werror'],
+  c_args: ['-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-g'],
+  link_args: ['-fsanitize=address,undefined'],
 )

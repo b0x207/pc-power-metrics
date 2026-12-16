@@ -25,6 +25,8 @@
           meson
           gcc
           ninja
+          just
+          gdb
         ];
 
         NIX_HARDENING_ENABLE = "";

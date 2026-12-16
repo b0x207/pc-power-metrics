@@ -4,6 +4,9 @@ default:
 run: build set-suid
     exec build/pc-power-metrics
 
+run-debug: build set-suid
+    exec gdb build/pc-power-metrics
+
 build:
     meson compile -C build
 

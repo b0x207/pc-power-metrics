@@ -14,7 +14,6 @@ int main(int argc, char **argv) {
     }
 
     int tl_power_zones = enumerate_power_zones(POWERCAP_DIR);
-
     if (-1 == tl_power_zones) {
         return EXIT_FAILURE;
     }

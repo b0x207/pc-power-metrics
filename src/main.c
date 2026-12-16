@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -6,7 +5,7 @@
 #include "pc-power-metrics.h"
 
 int main(int argc, char **argv) {
-    int loop = argc > 1 && strcmp(argv[1], "1") == 0;
+    int loop = argc > 1 && strcmp(argv[1], "looped") == 0;
 
     if (check_powercap_dir() < 0 || check_rapl_enabled() != 1) {
         fprintf(stderr, "This computer must support Intel RAPL and have a powercap sysfs!\n");

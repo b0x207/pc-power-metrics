@@ -12,5 +12,7 @@ sources = files(
 executable(
   'pc-power-metrics',
   sources,
-  include_directories: include_dirs
+  include_directories: include_dirs,
+  install: true,
+  c_args: ['-Wall', '-Wextra', '-Werror'],
 )

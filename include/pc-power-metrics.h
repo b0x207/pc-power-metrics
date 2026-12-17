@@ -7,6 +7,16 @@
 #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
 #define SI_MICRO_FACTOR 1000000
 
+typedef struct zone_node_t {
+    char *name;
+    char *path;
+
+    /**
+     * A null terminated array of nodes
+     */
+    struct zone_node_t **children;
+} zone_node_t;
+
 typedef struct reading_result_t {
     uint64_t value;
     uint8_t is_error;
@@ -17,10 +27,39 @@ typedef struct sample_result_t {
     uint8_t is_error;
 } sample_result_t;
 
-char *get_zone_path(char *base_dir, size_t n, char *file);
+/**
+ * Build a zone path string starting at `base_dir`.
+ *
+ * The formatting string used depends upon `file` and `parent` where `parent`
+ * is the zone number of the parent for a subzone.
+ */
+char *get_zone_path(char *base_dir, size_t n, char *file, int parent);
+
+char *concat_str(char *a, char *b);
+
 int check_powercap_dir();
 int check_rapl_enabled();
-int enumerate_power_zones(char *base_dir);
+
+/**
+ * Recursively enumerate all power zones.
+ *
+ * Set `parent` to -1 if `base_dir` is the containing directory for all
+ * root-level power zones (e.g. /sys/devices/virtual/powercap/intel-rapl).
+ *
+ * Returns a null terminated list of the root-level power zones.
+ */
+zone_node_t** enumerate_power_zones(char *base_dir, int parent);
+
+void free_power_zones(zone_node_t **root_list);
+
+char *get_zone_name(char *zone_path);
+
+/**
+ * Counts the total number of zones from an initial null terminated list of
+ * root-level power zones.
+ */
+int count_zones(zone_node_t **root_list);
+
 reading_result_t take_reading(char *zone_path);
 sample_result_t sample(char *zone_path);
 

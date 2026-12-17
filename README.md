@@ -25,5 +25,4 @@ If you pass `looped` as an extra argument, the program will show an infinite liv
 
 ## To Do
 
-- Enumerate deeper into zones (core and uncore)
 - Display data in structured output

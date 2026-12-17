@@ -37,7 +37,6 @@ sample_result_t sample(char *zone_path) {
     double tdiff = ((double) end.tv_nsec - start.tv_nsec) / 1E9;
     tdiff += (double) (end.tv_sec - start.tv_sec);
 
-    printf("%ld %ld %ld\n", res1.value, res2.value, res3.value);
     uint64_t diff1 = res2.value - res1.value;
     uint64_t diff2 = res3.value - res2.value;
 
@@ -46,9 +45,6 @@ sample_result_t sample(char *zone_path) {
 
     // Conversion to watts
     result.value = (energy_avg / SI_MICRO_FACTOR) / t_avg;
-
-    printf("Time diff: %f\n", t_avg);
-    printf("Microjoules: %f\n", energy_avg);
 
     return result;
 }

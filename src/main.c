@@ -25,15 +25,24 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    fprintf(stderr, "Found %d top-level RAPL power zones\n", count_zones(tl_power_zones));
+    fprintf(stderr, "Found %d RAPL power zones\n", count_zones(tl_power_zones));
+
+    // Spacing
+    for (int i = 0; i < 5; i++) printf("\n");
 
     do {
-        int result = visit_zones(tl_power_zones, 0);
-        free_power_zones(tl_power_zones);
+        // For looped mode, keeps prints in the same area without scrolling
+        printf("\x1b[4A");
 
-        if (result < 0)
+        int result = visit_zones(tl_power_zones, 0);
+
+        if (result < 0) {
+            free_power_zones(tl_power_zones);
             return EXIT_FAILURE;
+        }
     } while (loop);
+
+    free_power_zones(tl_power_zones);
 
     return EXIT_SUCCESS;
 }
@@ -84,6 +93,9 @@ int print_zone(zone_node_t *zone, int depth) {
     // orientation.
     freopen(NULL, "w", stdout);
     fwide(stdout, 1);
+
+    // Clear the current line (in case we are in live mode)
+    wprintf(L"\x1b[2K");
 
     wprintf(L"├%ls─ %s: %f Watts\n", padding, zone->name, result.value);
 

@@ -9,6 +9,8 @@
 #include <unistd.h>
 #include "pc-power-metrics.h"
 
+#define TIME_DELTA 100000
+
 sample_result_t sample(char *zone_path) {
     sample_result_t result = {
         .value = 0,
@@ -20,10 +22,10 @@ sample_result_t sample(char *zone_path) {
 
     // We sample 3 values for a more accurate average
     reading_result_t res1 = take_reading(zone_path);
-    usleep(100000);
+    usleep(TIME_DELTA);
 
     reading_result_t res2 = take_reading(zone_path);
-    usleep(100000);
+    usleep(TIME_DELTA);
 
     reading_result_t res3 = take_reading(zone_path);
 

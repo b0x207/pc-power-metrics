@@ -44,6 +44,17 @@ int main(int argc, char **argv) {
 
     free_power_zones(tl_power_zones);
 
+    // List all processes
+    size_t procs_count;
+    size_t total_jiffies = 0;
+    proc_info_t *procs = list_processes(&procs_count);
+    for (size_t i = 0; i < procs_count; i++) {
+        total_jiffies += procs[i].utime + procs[i].stime;
+    }
+
+    printf("%lu jiffies in total\n", total_jiffies);
+    free(procs);
+
     return EXIT_SUCCESS;
 }
 

@@ -7,6 +7,8 @@ sources = files(
   'src/checks.c',
   'src/zones.c',
   'src/reading.c',
+  'src/proc.c',
+  'src/io.c',
 )
 
 executable(

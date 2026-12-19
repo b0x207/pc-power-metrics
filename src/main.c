@@ -29,11 +29,11 @@ int main(int argc, char **argv) {
     fprintf(stderr, "Found %d RAPL power zones\n", count_zones(tl_power_zones));
 
     // Spacing
-    for (int i = 0; i < 5; i++) printf("\n");
+    for (int i = 0; i < 16; i++) printf("\n");
 
     do {
         // For looped mode, keeps prints in the same area without scrolling
-        printf("\x1b[4A");
+        printf("\x1b[15A");
 
         double total_wattage = 0.0;
         if (visit_zones(tl_power_zones, &total_wattage, 0) < 0) {

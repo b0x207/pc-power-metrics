@@ -33,11 +33,12 @@ char *read_file(char *path) {
 
         if (read_offset == size) {
             size *= 2;
-            buf = realloc(buf, size);
-            if (!buf) {
+            char *new = realloc(buf, size);
+            if (!new) {
                 fprintf(stderr, "Reallocate failed! %s\n", strerror(errno));
                 goto err_exit;
             }
+            buf = new;
         }
     } while (n_read == CHUNK_SIZE);
 
@@ -46,6 +47,7 @@ char *read_file(char *path) {
     return buf;
 
 err_exit:
+    free(buf);
     fclose(file);
     return NULL;
 }

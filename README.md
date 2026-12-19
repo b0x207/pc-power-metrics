@@ -22,7 +22,3 @@ meson compile -C build
 
 Run the binary `pc-power-metrics` either from your path or in the build directory.
 If you pass `looped` as an extra argument, the program will show an infinite live view of the data.
-
-## To Do
-
-- Display data in structured output

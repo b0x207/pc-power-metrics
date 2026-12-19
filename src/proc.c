@@ -9,6 +9,7 @@ static int fill_process_info(proc_info_t *info, char *name);
 static int parse_stat(char *raw, size_t *utime, size_t *stime);
 
 proc_info_t *list_processes(size_t *count) {
+    proc_info_t *result = NULL;
     DIR *proc_dir = opendir(PROC_DIR);
     if (!proc_dir) {
         fprintf(stderr, "Failed to open %s! %s\n", PROC_DIR, strerror(errno));
@@ -17,7 +18,7 @@ proc_info_t *list_processes(size_t *count) {
 
     // 1000 is arbitrary and holds little significance
     size_t result_size = 1000;
-    proc_info_t *result = calloc(result_size, sizeof(proc_info_t));
+    result = calloc(result_size, sizeof(proc_info_t));
     if (!result) {
         fprintf(stderr, "Failed to allocate memory! %s\n", strerror(errno));
         goto err_exit_with_dir;
@@ -34,23 +35,22 @@ proc_info_t *list_processes(size_t *count) {
             continue;
 
         proc_info_t info;
-        if (fill_process_info(&info, ent->d_name) < 0) {
-            fprintf(stderr, "Failed to populate process info (%s)!\n",
-                    ent->d_name);
-            goto err_exit_with_dir;
-        }
+        if (fill_process_info(&info, ent->d_name) < 0)
+            // Sometimes a process ends in between reading the directory entry
+            // and populating its information
+            continue;
 
         result[*count] = info;
 
         if (*count + 1 >= result_size) {
             result_size *= 2;
-            result = reallocarray(result, result_size, sizeof(proc_info_t));
-            if (!result) {
+            proc_info_t *new = reallocarray(result, result_size, sizeof(proc_info_t));
+            if (!new) {
                 fprintf(stderr, "Failed to allocate memory! %s\n",
                         strerror(errno));
-                free(result);
                 goto err_exit_with_dir;
             }
+            result = new;
         }
 
         (*count)++;
@@ -67,6 +67,9 @@ proc_info_t *list_processes(size_t *count) {
 err_exit_with_dir:
     closedir(proc_dir);
 err_exit:
+    for (size_t i = 0; result && i < *count; i++)
+        free(result[i].name);
+    free(result);
     *count = 0;
     return NULL;
 }
@@ -77,46 +80,34 @@ int fill_process_info(proc_info_t *info, char *name) {
     strcat(path, "/stat");
 
     char *contents = read_file(path);
-    if (!contents) {
-        fprintf(stderr, "Failed to read file %s! %s\n", path, strerror(errno));
+    if (!contents)
         return -1;
-    }
 
-    if (parse_stat(contents, &info->utime, &info->stime) < 0) {
-        fprintf(stderr, "Failed to parse pid stats!\n");
-        free(contents);
-        return -1;
-    }
+    if (parse_stat(contents, &info->utime, &info->stime) < 0)
+        goto err_exit;
 
     char *end;
     info->pid = strtol(name, &end, 10);
-    if (name == end || errno) {
-        fprintf(stderr, "Failed to convert name to pid!");
-        if (errno)
-            fprintf(stderr, " %s\n", strerror(errno));
-        else
-            fprintf(stderr, "\n");
-        free(contents);
-        return -1;
-    }
+    if (name == end || errno)
+        goto err_exit;
 
     char comm_path[PATH_MAX] = "/proc/";
     strcat(comm_path, name);
     strcat(comm_path, "/comm");
 
     info->name = read_file(comm_path);
-    if (!info->name) {
-        fprintf(stderr, "Failed to read file %s! %s\n", comm_path,
-                strerror(errno));
-        free(contents);
-        return -1;
-    }
+    if (!info->name)
+        goto err_exit;
 
     // Strip newline
     info->name[strlen(info->name) - 1] = '\0';
 
     free(contents);
     return 0;
+
+err_exit:
+    free(contents);
+    return -1;
 }
 
 int parse_stat(char *raw, size_t *utime, size_t *stime) {

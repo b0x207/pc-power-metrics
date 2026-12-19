@@ -9,6 +9,7 @@
 
 static int visit_zones(zone_node_t **zones, int depth);
 static int print_zone(zone_node_t *zone, int depth);
+static int print_top_processes(zone_node_t **zones);
 
 int main(int argc, char **argv) {
     setlocale(LC_ALL, "");
@@ -34,28 +35,52 @@ int main(int argc, char **argv) {
         // For looped mode, keeps prints in the same area without scrolling
         printf("\x1b[4A");
 
-        int result = visit_zones(tl_power_zones, 0);
-
-        if (result < 0) {
+        if (visit_zones(tl_power_zones, 0) < 0) {
             free_power_zones(tl_power_zones);
             return EXIT_FAILURE;
         }
+
+        printf("\n");
+
+        if (print_top_processes(tl_power_zones) < 0) {
+            free_power_zones(tl_power_zones);
+            return EXIT_FAILURE;
+        }
+
     } while (loop);
 
     free_power_zones(tl_power_zones);
 
-    // List all processes
+    return EXIT_SUCCESS;
+}
+
+int print_top_processes(zone_node_t **zones) {
     size_t procs_count;
     size_t total_jiffies = 0;
     proc_info_t *procs = list_processes(&procs_count);
+    if (!procs) {
+        fprintf(stderr, "Failed to list processes!\n");
+        return -1;
+    }
+
     for (size_t i = 0; i < procs_count; i++) {
         total_jiffies += procs[i].utime + procs[i].stime;
     }
 
-    printf("%lu jiffies in total\n", total_jiffies);
-    free(procs);
+    qsort(procs, procs_count, sizeof(proc_info_t), compare_processes);
 
-    return EXIT_SUCCESS;
+    size_t top_n = procs_count < 10 ? procs_count : 10;
+    for (size_t i = 0; i < top_n; i++) {
+        size_t jiffies = procs[i].stime + procs[i].utime;
+        double percent = ((double) jiffies / total_jiffies) * 100.0;
+        printf("%02lu. %8lu jiffies (%6.2lf%%) - pid %-10d %s\n", i + 1,
+               jiffies, percent, procs[i].pid, procs[i].name);
+    }
+
+    printf("%lu jiffies in total\n", total_jiffies);
+    free_processes(procs, procs_count);
+
+    return 0;
 }
 
 int visit_zones(zone_node_t **zones, int depth) {

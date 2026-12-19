@@ -31,6 +31,7 @@ typedef struct sample_result_t {
 
 typedef struct proc_info_t {
     pid_t pid;
+    char *name;
 
     // Number of userspace jiffies
     size_t utime;
@@ -78,5 +79,12 @@ reading_result_t take_reading(char *zone_path);
 sample_result_t sample(char *zone_path);
 
 proc_info_t *list_processes(size_t *count);
+
+void free_processes(proc_info_t *procs, size_t count);
+
+/**
+ * Compare function for sorting high to low
+ */
+int compare_processes(const void *a, const void *b);
 
 #endif

@@ -1,6 +1,5 @@
 #include <dirent.h>
 #include <errno.h>
-#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +40,6 @@ proc_info_t *list_processes(size_t *count) {
             goto err_exit_with_dir;
         }
 
-        printf("pid=%d stime=%lu utime=%lu\n", info.pid, info.stime, info.utime);
         result[*count] = info;
 
         if (*count + 1 >= result_size) {
@@ -63,6 +61,7 @@ proc_info_t *list_processes(size_t *count) {
         goto err_exit_with_dir;
     }
 
+    closedir(proc_dir);
     return result;
 
 err_exit_with_dir:
@@ -100,6 +99,21 @@ int fill_process_info(proc_info_t *info, char *name) {
         free(contents);
         return -1;
     }
+
+    char comm_path[PATH_MAX] = "/proc/";
+    strcat(comm_path, name);
+    strcat(comm_path, "/comm");
+
+    info->name = read_file(comm_path);
+    if (!info->name) {
+        fprintf(stderr, "Failed to read file %s! %s\n", comm_path,
+                strerror(errno));
+        free(contents);
+        return -1;
+    }
+
+    // Strip newline
+    info->name[strlen(info->name) - 1] = '\0';
 
     free(contents);
     return 0;
@@ -150,4 +164,18 @@ err_toul:
 err_tok:
     fprintf(stderr, "strtok ended early\n");
     return -1;
+}
+
+void free_processes(proc_info_t *procs, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        if (procs[i].name) free(procs[i].name);
+    }
+    free(procs);
+}
+
+int compare_processes(const void *a, const void *b) {
+    proc_info_t *ap = (proc_info_t *) a;
+    proc_info_t *bp = (proc_info_t *) b;
+
+    return (bp->stime + bp->utime) - (ap->stime + ap->utime);
 }

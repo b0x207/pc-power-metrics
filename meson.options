@@ -1,0 +1,2 @@
+# If set to true, MMIO will be used rather than MSR
+option('enable_mmio', type: 'boolean', value: false)

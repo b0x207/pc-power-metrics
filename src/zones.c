@@ -16,7 +16,7 @@ static int test_dir(char *path) {
 }
 
 char *get_zone_path(char *base_dir, size_t n, char *file, int parent) {
-    char fmt[25];
+    char fmt[30];
     if (parent >= 0)
         strcpy(fmt, "%s/intel-rapl:%lu:%lu");
     else
@@ -53,6 +53,7 @@ char *get_zone_path(char *base_dir, size_t n, char *file, int parent) {
     return zone_path;
 }
 
+// TODO: simplify to zone_node_t*
 zone_node_t** enumerate_power_zones(char *base_dir, int parent) {
     int count = 0;
     zone_node_t **result;

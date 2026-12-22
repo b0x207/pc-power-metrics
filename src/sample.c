@@ -1,17 +1,11 @@
 #include <bits/time.h>
-#include <errno.h>
-#include <inttypes.h>
 #include <stdint.h>
-#include <stdio.h>
-#include <string.h>
 #include <sys/select.h>
 #include <time.h>
 #include <unistd.h>
 #include "pc-power-metrics.h"
 
-#define TIME_DELTA 100000
-
-sample_result_t sample(char *zone_path) {
+sample_result_t sample(sample_arg_t arg) {
     sample_result_t result = {
         .value = 0,
         .is_error = 0
@@ -21,13 +15,13 @@ sample_result_t sample(char *zone_path) {
     clock_gettime(CLOCK_MONOTONIC, &start);
 
     // We sample 3 values for a more accurate average
-    reading_result_t res1 = take_reading(zone_path);
+    reading_result_t res1 = take_reading(arg);
     usleep(TIME_DELTA);
 
-    reading_result_t res2 = take_reading(zone_path);
+    reading_result_t res2 = take_reading(arg);
     usleep(TIME_DELTA);
 
-    reading_result_t res3 = take_reading(zone_path);
+    reading_result_t res3 = take_reading(arg);
 
     clock_gettime(CLOCK_MONOTONIC, &end);
 
@@ -47,32 +41,6 @@ sample_result_t sample(char *zone_path) {
 
     // Conversion to watts
     result.value = (energy_avg / SI_MICRO_FACTOR) / t_avg;
-
-    return result;
-}
-
-reading_result_t take_reading(char *zone_path) {
-    reading_result_t result = {
-        .value = 0,
-        .is_error = 0
-    };
-    FILE *energy_file = fopen(zone_path, "r");
-    if (NULL == energy_file) {
-        fprintf(stderr, "Failed to take a reading: %s\n", strerror(errno));
-        result.is_error = 1;
-        return result;
-    }
-
-    fscanf(energy_file, "%" SCNu64, &result.value);
-
-    if (ferror(energy_file)) {
-        fclose(energy_file);
-        fprintf(stderr, "Failed to read value: %s\n", strerror(errno));
-        result.is_error = 1;
-        return result;
-    }
-
-    fclose(energy_file);
 
     return result;
 }

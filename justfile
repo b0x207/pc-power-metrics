@@ -10,9 +10,6 @@ run-debug: build set-suid
 build:
     meson compile -C build
 
-setup:
-    meson setup build --wipe
-
 set-suid:
     sudo chown root build/pc-power-metrics
     sudo chmod u+s build/pc-power-metrics

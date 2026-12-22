@@ -170,3 +170,35 @@ int compare_processes(const void *a, const void *b) {
 
     return (bp->stime + bp->utime) - (ap->stime + ap->utime);
 }
+
+int print_top_processes(double total_wattage) {
+    size_t procs_count;
+    size_t total_jiffies = 0;
+    proc_info_t *procs = list_processes(&procs_count);
+    if (!procs) {
+        fprintf(stderr, "Failed to list processes!\n");
+        return -1;
+    }
+
+    for (size_t i = 0; i < procs_count; i++) {
+        total_jiffies += procs[i].utime + procs[i].stime;
+    }
+
+    qsort(procs, procs_count, sizeof(proc_info_t), compare_processes);
+
+    size_t top_n = procs_count < 10 ? procs_count : 10;
+    for (size_t i = 0; i < top_n; i++) {
+        size_t jiffies = procs[i].stime + procs[i].utime;
+        double percent = (double) jiffies / total_jiffies;
+        double relative_wattage = percent * total_wattage;
+        printf(
+            "%02lu. %8lu jiffies (%6.2lf%% or %7.2lf Watts) - pid %-10d %s\n",
+            i + 1, jiffies, percent * 100.0, relative_wattage, procs[i].pid,
+            procs[i].name
+        );
+    }
+
+    free_processes(procs, procs_count);
+
+    return 0;
+}

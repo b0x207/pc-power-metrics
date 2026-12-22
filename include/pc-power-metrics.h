@@ -5,19 +5,47 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#define PROC_DIR "/proc"
-#define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
+#include "mmio.h"
+#include "msr.h"
+#include "proc.h"
+
+#define TIME_DELTA 100000
 #define SI_MICRO_FACTOR 1000000
 
-typedef struct zone_node_t {
-    char *name;
-    char *path;
+#ifdef ENABLE_MMIO
+    // Although we don't interact with the sysfs driver anywhere else, it is
+    // the most sensible check to test if MMIO+RAPL is enabled.
+    #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl-mmio"
 
     /**
-     * A null terminated array of nodes
+     * An aliased type to abstract the different metadata types depending on if
+     * MMIO is enabled.
+     *
+     * This type represents the result of calling mmap on an MMIO resource.
      */
-    struct zone_node_t **children;
-} zone_node_t;
+    typedef union {
+        void *base;
+        size_t size;
+    } meta_t;
+
+    typedef meta_t sample_arg_t;
+#else
+    #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
+
+    /**
+     * An aliased type to abstract the different metadata types depending on if
+     * MMIO is enabled.
+     *
+     * This type represents the root element list for the tree of power zones
+     * that can be read via the MSR driver interface.
+     */
+    typedef zone_node_t** meta_t;
+
+    /**
+     * A zone path
+     */
+    typedef char* sample_arg_t;
+#endif
 
 typedef struct reading_result_t {
     uint64_t value;
@@ -29,62 +57,43 @@ typedef struct sample_result_t {
     uint8_t is_error;
 } sample_result_t;
 
-typedef struct proc_info_t {
-    pid_t pid;
-    char *name;
-
-    // Number of userspace jiffies
-    size_t utime;
-
-    // Number of kernel-space jiffies
-    size_t stime;
-} proc_info_t;
-
-/**
- * Build a zone path string starting at `base_dir`.
- *
- * The formatting string used depends upon `file` and `parent` where `parent`
- * is the zone number of the parent for a subzone.
- */
-char *get_zone_path(char *base_dir, size_t n, char *file, int parent);
-
 char *concat_str(char *a, char *b);
-
 char *read_file(char *path);
 
 int check_powercap_dir();
 int check_rapl_enabled();
 
 /**
- * Recursively enumerate all power zones.
+ * Prepares the correct type of metadata for reading samples.
  *
- * Set `parent` to -1 if `base_dir` is the containing directory for all
- * root-level power zones (e.g. /sys/devices/virtual/powercap/intel-rapl).
- *
- * Returns a null terminated list of the root-level power zones.
+ * With MMIO, this involves finding the right PCIe device and mmaping the
+ * associated file. Otherwise, this involves correctly discovering all the
+ * right power domains for the sysfs MSR driver interface.
  */
-zone_node_t **enumerate_power_zones(char *base_dir, int parent);
+int prepare_meta(meta_t *meta);
 
-void free_power_zones(zone_node_t **root_list);
-
-char *get_zone_name(char *zone_path);
+void cleanup_meta(meta_t meta);
 
 /**
- * Counts the total number of zones from an initial null terminated list of
- * root-level power zones.
+ * Prints some sort of display depending upon the enabled backend.
+ * Additionally, a total wattage is calculated.
  */
-int count_zones(zone_node_t **root_list);
-
-reading_result_t take_reading(char *zone_path);
-sample_result_t sample(char *zone_path);
-
-proc_info_t *list_processes(size_t *count);
-
-void free_processes(proc_info_t *procs, size_t count);
+int display_and_calculate_total(meta_t meta, double *total_wattage);
 
 /**
- * Compare function for sorting high to low
+ * Get a single sample.
+ *
+ * NOTE: `arg` is just passed through to `take_reading`. See its declaration
+ * for more details about it.
  */
-int compare_processes(const void *a, const void *b);
+sample_result_t sample(sample_arg_t arg);
+
+/**
+ * Read a single value
+ *
+ * `arg` is an caller-side abstraction over the differences between MMIO and
+ * MSR.
+ */
+reading_result_t take_reading(sample_arg_t arg);
 
 #endif

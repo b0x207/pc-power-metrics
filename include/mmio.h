@@ -1,0 +1,10 @@
+#ifndef _MMIO_H_
+#define _MMIO_H_
+
+#define PCIE_CLASS_SIGNAL_PROCESSING_CONTROLLER 0x11
+#define PCIE_SUBCLASS_SIGNAL_PROCESSING_CONTROLLER 0x80
+#define PCIE_VENDOR_INTEL 0x8086
+
+char *find_rapl_mmio();
+
+#endif // _MMIO_H_

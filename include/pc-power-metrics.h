@@ -64,6 +64,8 @@ char *read_file(char *path);
 int check_powercap_dir();
 int check_rapl_enabled();
 
+void print_domain(char *domain, double wattage, size_t depth);
+
 /**
  * Prepares the correct type of metadata for reading samples.
  *

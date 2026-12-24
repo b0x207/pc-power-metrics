@@ -1,31 +1,29 @@
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 #include "pc-power-metrics.h"
 
 #define CHUNK_SIZE 4096
 
 char *read_file(char *path) {
     FILE *file = fopen(path, "r");
-    if (!file) {
-        fprintf(stderr, "Failed to open file %s! %s\n", path, strerror(errno));
+    if (!file)
         return NULL;
-    }
 
     size_t read_offset = 0;
     size_t size = CHUNK_SIZE;
     size_t n_read;
     char *buf = malloc(size);
     if (!buf) {
-        fprintf(stderr, "Failed to allocate memory! %s\n", strerror(errno));
+        perror("malloc");
         goto err_exit;
     }
 
     do {
         n_read = fread(buf + read_offset, 1, CHUNK_SIZE, file);
         if (ferror(file)) {
-            fprintf(stderr, "Failed to read from file! %s\n", strerror(errno));
+            perror("fread");
             goto err_exit;
         }
 
@@ -35,7 +33,7 @@ char *read_file(char *path) {
             size *= 2;
             char *new = realloc(buf, size);
             if (!new) {
-                fprintf(stderr, "Reallocate failed! %s\n", strerror(errno));
+                perror("realloc");
                 goto err_exit;
             }
             buf = new;

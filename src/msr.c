@@ -46,47 +46,20 @@ int visit_zones(zone_node_t **zones, double *total, int depth) {
 }
 
 int visit_zone(zone_node_t *zone, double *total, int depth) {
-    wchar_t *padding = malloc(sizeof(wchar_t) * (depth + 1));
-    if (!padding) {
-        fprintf(stderr, "\nFailed to allocate memory! %s\n", strerror(errno));
-        return -1;
-    }
-    for (int i = 0; i < depth; i++)
-        padding[i] = L'─';
-    padding[depth] = L'\0';
-
     char *path = concat_str(zone->path, "/energy_uj");
-    if (!path) {
-        free(padding);
+    if (!path)
         return -1;
-    }
 
     sample_result_t result = sample(path);
     free(path);
 
     if (1 == result.is_error) {
         fprintf(stderr, "Failed to sample power consumption\n");
-        free(padding);
         return -1;
     }
 
     *total += result.value;
+    print_domain(zone->name, result.value, depth);
 
-    // To get unicode, the stdout stream must be switch from byte orientation
-    // into wide orientation. Annoyingly, this requires reopening the file
-    // descriptor and must also be done afterwards to return to byte
-    // orientation.
-    freopen(NULL, "w", stdout);
-    fwide(stdout, 1);
-
-    // Clear the current line (in case we are in live mode)
-    wprintf(L"\x1b[2K");
-
-    wprintf(L"\x1b[90m├%ls─\x1b[0m \x1b[36m%s:\x1b[0m %.4f Watts\n", padding, zone->name, result.value);
-
-    freopen(NULL, "w", stdout);
-    fwide(stdout, -1);
-
-    free(padding);
     return 0;
 }

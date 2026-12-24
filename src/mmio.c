@@ -80,8 +80,19 @@ void cleanup_meta(meta_t meta) {
 }
 
 int display_and_calculate_total(meta_t meta, double *total_wattage) {
-    fprintf(stderr, "MMIO display_and_calculate_total not implemented\n");
-    return -1;
+    sample_result_t result = sample(meta);
+    if (result.is_error) {
+        fprintf(stderr, "Failed to read sample!\n");
+        return -1;
+    }
+
+    // package-0 is the only power domain that is always "on" and thus, is the
+    // only one currently available over MMIO.
+    print_domain("package-0", result.value, 0);
+
+    *total_wattage = result.value;
+
+    return 0;
 }
 
 int get_resource0_size(char *path, unsigned long long *start,

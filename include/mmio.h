@@ -1,9 +1,9 @@
 #ifndef _MMIO_H_
 #define _MMIO_H_
 
-#define PCIE_CLASS_SIGNAL_PROCESSING_CONTROLLER 0x11
-#define PCIE_SUBCLASS_SIGNAL_PROCESSING_CONTROLLER 0x80
-#define PCIE_VENDOR_INTEL 0x8086
+// Some very magical values obtained by reading the driver source
+#define RAPL_MMIO_STATUS_OFFSET 0x593c
+#define RAPL_MMIO_UNITS_OFFSET 0x5938
 
 /**
  * Enumerates all available PCIe devices and searches for a matching one that

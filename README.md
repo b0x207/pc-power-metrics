@@ -6,8 +6,7 @@ A simple program that displays metrics about the power consumtion of the device 
 
 You must first setup the project with meson. If you wish to use IOMMU, append `-Denable_mmio=true` to your `meson setup` invocation.
 
-Then, build with `meson compile -C <your selected build dir>`.
-If you are not using the IOMMU feature, you will need to make the binary an suid.
+Then, build with `meson compile -C <your selected build dir>`. You will need to make the binary an suid.
 This can be done with something equivalent to the following:
 
 ```sh

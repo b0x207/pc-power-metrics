@@ -23,9 +23,10 @@
      *
      * This type represents the result of calling mmap on an MMIO resource.
      */
-    typedef union {
+    typedef struct {
         void *base;
-        size_t size;
+        unsigned long long size;
+        char *device_path;
     } meta_t;
 
     typedef meta_t sample_arg_t;

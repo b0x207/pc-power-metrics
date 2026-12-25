@@ -186,17 +186,23 @@ int print_top_processes(double total_wattage) {
 
     qsort(procs, procs_count, sizeof(proc_info_t), compare_processes);
 
+    printf("+----+------------------+---------+-----------+------------+-----------------+\n");
+    printf("| #  |  Time scheduled  | %% Share |  Wattage  |    PID     |     Name        |\n");
+    printf("+----+------------------+---------+-----------+------------+-----------------+\n");
+
     size_t top_n = procs_count < 10 ? procs_count : 10;
     for (size_t i = 0; i < top_n; i++) {
         size_t jiffies = procs[i].stime + procs[i].utime;
         double percent = (double) jiffies / total_jiffies;
         double relative_wattage = percent * total_wattage;
         printf(
-            "%02lu. %8lu jiffies (%6.2lf%% or %7.2lf Watts) - pid %-10d %s\n",
+            "| %02lu | %8lu jiffies | %6.2lf%% | %7.2lf W | %-10d | %-15s |\n",
             i + 1, jiffies, percent * 100.0, relative_wattage, procs[i].pid,
             procs[i].name
         );
     }
+
+    printf("+----+------------------+---------+-----------+------------+-----------------+\n");
 
     free_processes(procs, procs_count);
 

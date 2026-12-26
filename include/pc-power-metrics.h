@@ -12,7 +12,12 @@
 #define TIME_DELTA 100000
 #define SI_MICRO_FACTOR 1000000
 
+#define STR_IMPL(x) #x
+#define STR(x) STR_IMPL(x)
+
 #ifdef ENABLE_MMIO
+    #define RESERVE_LINES 16
+
     // Although we don't interact with the sysfs driver anywhere else, it is
     // the most sensible check to test if MMIO+RAPL is enabled.
     #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl-mmio"
@@ -31,6 +36,8 @@
 
     typedef meta_t sample_arg_t;
 #else
+    #define RESERVE_LINES 19
+
     #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
 
     /**

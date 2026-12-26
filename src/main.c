@@ -23,11 +23,11 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
 
     // Spacing
-    for (int i = 0; i < 16; i++) printf("\n");
+    for (int i = 0; i < RESERVE_LINES + 1; i++) printf("\n");
 
     do {
         // For looped mode, keeps prints in the same area without scrolling
-        printf("\x1b[15A");
+        printf("\x1b[" STR(RESERVE_LINES) "A");
         fflush(stdout);
 
         double total_wattage = 0.0;

@@ -27,12 +27,11 @@ else
   )
 endif
 
+san_args = []
+san_link = []
 if get_option('buildtype').contains('debug')
-  add_project_arguments(
-    ['-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-g'],
-    language: 'c',
-    )
-  add_global_link_arguments(['-fsanitize=address,undefined'], language: 'c')
+  san_args = ['-fsanitize=address,undefined', '-fno-omit-frame-pointer']
+  san_link = ['-fsanitize=address,undefined']
 endif
 
 executable(
@@ -40,5 +39,6 @@ executable(
   sources,
   include_directories: include_dirs,
   install: true,
-  c_args: ['-Wall', '-Wextra'],
+  c_args: ['-Wall', '-Wextra'] + san_args,
+  link_args: san_link,
 )

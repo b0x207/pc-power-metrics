@@ -19,6 +19,12 @@ static void sig_handler(int _signo, siginfo_t *_info, void *_context);
 meta_t *META = NULL;
 
 int main(int argc, char **argv) {
+    // Ensure that the binary is an suid
+    if (getuid() == geteuid()) {
+        fprintf(stderr, "This binary does not have the suid bit set!\n");
+        return EXIT_FAILURE;
+    }
+
     setlocale(LC_ALL, "");
 
     int loop = argc > 1 && strcmp(argv[1], "looped") == 0;

@@ -88,7 +88,9 @@ int display_and_calculate_total(meta_t meta, double *total_wattage) {
 
     // package-0 is the only power domain that is always "on" and thus, is the
     // only one currently available over MMIO.
+    print_domains_header();
     print_domain("package-0", result.value, 0);
+    print_domains_footer();
 
     *total_wattage = result.value;
 

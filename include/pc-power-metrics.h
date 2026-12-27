@@ -16,7 +16,7 @@
 #define STR(x) STR_IMPL(x)
 
 #ifdef ENABLE_MMIO
-    #define RESERVE_LINES 16
+    #define RESERVE_LINES 20
 
     // Although we don't interact with the sysfs driver anywhere else, it is
     // the most sensible check to test if MMIO+RAPL is enabled.
@@ -36,7 +36,7 @@
 
     typedef meta_t sample_arg_t;
 #else
-    #define RESERVE_LINES 19
+    #define RESERVE_LINES 23
 
     #define POWERCAP_DIR "/sys/devices/virtual/powercap/intel-rapl"
 
@@ -71,6 +71,8 @@ char *read_file(char *path);
 int check_powercap_dir();
 int check_rapl_enabled();
 
+void print_domains_header();
+void print_domains_footer();
 void print_domain(char *domain, double wattage, size_t depth);
 
 /**

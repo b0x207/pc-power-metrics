@@ -27,7 +27,10 @@ void cleanup_meta(meta_t meta) {
 }
 
 int display_and_calculate_total(meta_t meta, double *total_wattage) {
-    return visit_zones(meta, total_wattage, 0);
+    print_domains_header();
+    int result = visit_zones(meta, total_wattage, 0);
+    print_domains_footer();
+    return result;
 }
 
 int visit_zones(zone_node_t **zones, double *total, int depth) {

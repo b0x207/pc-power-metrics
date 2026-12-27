@@ -158,7 +158,9 @@ char *get_zone_name(char *zone_path) {
     }
     memset(name, 0, PATH_MAX + 1);
 
-    fread(name, sizeof(char), PATH_MAX, f);
+    size_t res = fread(name, sizeof(char), PATH_MAX, f);
+    (void)res;
+
     if (ferror(f)) {
         fprintf(stderr, "Failed to read %s! %s\n", path, strerror(ferror(f)));
         goto exit_file;

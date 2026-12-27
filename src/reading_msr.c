@@ -25,7 +25,8 @@ reading_result_t take_reading_(char *zone_path) {
         return result;
     }
 
-    fscanf(energy_file, "%" SCNu64, &result.value);
+    int res = fscanf(energy_file, "%" SCNu64, &result.value);
+    (void)res;
 
     if (ferror(energy_file)) {
         fclose(energy_file);

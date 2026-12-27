@@ -27,11 +27,18 @@ else
   )
 endif
 
+if get_option('buildtype').contains('debug')
+  add_project_arguments(
+    ['-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-g'],
+    language: 'c',
+    )
+  add_global_link_arguments(['-fsanitize=address,undefined'], language: 'c')
+endif
+
 executable(
   'pc-power-metrics',
   sources,
   include_directories: include_dirs,
   install: true,
-  c_args: ['-Wall', '-Wextra', '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-g'],
-  link_args: ['-fsanitize=address,undefined'],
+  c_args: ['-Wall', '-Wextra'],
 )

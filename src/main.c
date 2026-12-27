@@ -1,11 +1,22 @@
 #include <errno.h>
 #include <locale.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/types.h>
+#include <unistd.h>
+#include "mmio.h"
 #include "pc-power-metrics.h"
+
+static int init_signals();
+static void sig_handler(int _signo, siginfo_t *_info, void *_context);
+
+// In order to rebind the MMIO driver on signals, the handler must have access
+// to the device path. This therefore requires a global pointer to the
+// initialized metadata.
+meta_t *META = NULL;
 
 int main(int argc, char **argv) {
     setlocale(LC_ALL, "");
@@ -17,8 +28,14 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
+    if (init_signals() < 0) {
+        fprintf(stderr, "Failed to install signal handlers!\n");
+        return EXIT_FAILURE;
+    }
+
     meta_t meta;
-    if (prepare_meta(&meta) < 0)
+    META = &meta;
+    if (prepare_meta(META) < 0)
         return EXIT_FAILURE;
 
     // Spacing
@@ -46,6 +63,40 @@ int main(int argc, char **argv) {
 
     cleanup_meta(meta);
     return EXIT_SUCCESS;
+}
+
+int init_signals() {
+    struct sigaction act = { 0 };
+
+    act.sa_flags = SA_SIGINFO;
+    act.sa_sigaction = &sig_handler;
+    sigemptyset(&act.sa_mask);
+
+    if (sigaction(SIGINT, &act, NULL) == -1) {
+        perror("sigaction");
+        return -1;
+    }
+
+    if (sigaction(SIGTERM, &act, NULL) == -1) {
+        perror("sigaction");
+        return -1;
+    }
+
+    return 0;
+}
+
+void sig_handler(int _signo, siginfo_t *_info, void *_context) {
+    (void)_signo;
+    (void)_info;
+    (void)_context;
+
+    printf("\x1b[0J");
+    printf("\nGot Signal handler. Exiting\n");
+
+    if (META)
+        cleanup_meta(*META);
+
+    _exit(EXIT_SUCCESS);
 }
 
 void print_domains_header() {

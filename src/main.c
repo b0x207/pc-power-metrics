@@ -28,6 +28,10 @@ int main(int argc, char **argv) {
     setlocale(LC_ALL, "");
 
     int loop = argc > 1 && strcmp(argv[1], "looped") == 0;
+    if (argc > 1 && strcmp(argv[1], "looped") != 0) {
+        fprintf(stderr, "Unknown argument %s\n", argv[1]);
+        return EXIT_FAILURE;
+    }
 
     if (check_powercap_dir() < 0 || check_rapl_enabled() != 1) {
         fprintf(stderr, "This computer must support Intel RAPL and have a powercap sysfs!\n");

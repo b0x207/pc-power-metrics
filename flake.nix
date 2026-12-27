@@ -63,21 +63,31 @@
       }) legacyPackages;
 
       nixosModules.default =
-        { pkgs, ... }:
+        { config, lib, pkgs, ... }:
         let
           system = pkgs.stdenv.hostPlatform.system;
+          cfg = config.programs.pc-power-metrics;
         in
         {
-          assertions = [
-            {
-              assertion = system == "x86_64-linux";
-              message = "pc-power-metrics is only supported on x86_64-linux (Intel RAPL)";
-            }
-          ];
+          options.programs.pc-power-metrics = {
+            enable = lib.mkEnableOption "pc-power-metrics";
+            package = lib.options.mkPackageOption self.packages.${system} "pc-power-metrics" {};
+          };
 
-          security.wrappers.pc-power-metrics = pkgs.lib.mkIf (system == "x86_64-linux") {
-            source = self.packages.${system}.default;
-            setuid = true;
+          config = lib.mkIf cfg.enable {
+            assertions = [
+              {
+                assertion = system == "x86_64-linux";
+                message = "pc-power-metrics is only supported on x86_64-linux (Intel RAPL)";
+              }
+            ];
+
+            security.wrappers.pc-power-metrics = lib.mkIf (system == "x86_64-linux") {
+              source = lib.getExe self.packages.${system}.pc-power-metrics-mmio;
+              owner = "root";
+              group = "root";
+              setuid = true;
+            };
           };
         };
 
@@ -88,6 +98,8 @@
             name = "ensure-wrapper";
             nodes.machine = { ... }: {
               imports = [ self.nixosModules.default ];
+
+              programs.pc-power-metrics.enable = true;
 
               system.stateVersion = "26.11";
             };

@@ -44,13 +44,16 @@ int main(int argc, char **argv) {
     if (prepare_meta(META) < 0)
         return EXIT_FAILURE;
 
-    // Spacing
-    for (int i = 0; i < RESERVE_LINES + 1; i++) printf("\n");
+    if (loop)
+        printf(ANSI_ENTER_ALTERNATE_SCREEN);
+    else
+        printf("\n");
 
     do {
-        // For looped mode, keeps prints in the same area without scrolling
-        printf("\x1b[" STR(RESERVE_LINES) "A");
-        fflush(stdout);
+        if (loop) {
+            printf(ANSI_TOP_LEFT);
+            printf("PC Power Metrics\n\n");
+        }
 
         double total_wattage = 0.0;
         if (display_and_calculate_total(meta, &total_wattage) < 0) {
@@ -65,7 +68,14 @@ int main(int argc, char **argv) {
             return EXIT_FAILURE;
         }
 
+#ifdef ENABLE_MMIO
+        // Under mmio, reads are really fast since there is only one domain
+        // therefore, we pace things out when looping
+        if (loop) usleep(TIME_DELTA * 4);
+#endif
     } while (loop);
+
+    if (loop) printf(ANSI_ENTER_ALTERNATE_SCREEN);
 
     cleanup_meta(meta);
     return EXIT_SUCCESS;
@@ -96,8 +106,8 @@ void sig_handler(int _signo, siginfo_t *_info, void *_context) {
     (void)_info;
     (void)_context;
 
-    printf("\x1b[0J");
-    printf("\nGot Signal handler. Exiting\n");
+    printf("\x1b[?1049l");
+    printf("Got Signal handler. Exiting\n");
 
     if (META)
         cleanup_meta(*META);

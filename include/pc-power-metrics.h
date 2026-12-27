@@ -12,6 +12,10 @@
 #define TIME_DELTA 100000
 #define SI_MICRO_FACTOR 1000000
 
+#define ANSI_ENTER_ALTERNATE_SCREEN "\x1b[?1049h"
+#define ANSI_EXIT_ALTERNATE_SCREEN "\x1b[?1049l"
+#define ANSI_TOP_LEFT "\x1b[1;1H"
+
 #define STR_IMPL(x) #x
 #define STR(x) STR_IMPL(x)
 

@@ -99,6 +99,13 @@ int fill_process_info(proc_info_t *info, char *name) {
     if (!info->name)
         goto err_exit;
 
+    // Most process names are capped at 16 characters but kernel worker threads
+    // can have a name longer than 16 characters. Their names don't matter much
+    // so we'll enforce that limit.
+    // See lore.kernel.org/stable/20240709162007.30160-38-sashal@kernel.org/t
+    if (strlen(info->name) > 16)
+        info->name[16] = '\0';
+
     // Strip newline
     info->name[strlen(info->name) - 1] = '\0';
 

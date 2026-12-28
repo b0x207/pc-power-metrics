@@ -11,8 +11,11 @@
 #include "mmio.h"
 #include "pc-power-metrics.h"
 
-#define DRIVER_PATH "/sys/bus/pci/drivers/proc_thermal_pci"
+#define DRIVER_FALLBACK_PATH "/sys/bus/pci/drivers/proc_thermal"
 #define DEVICES_PATH "/sys/devices/"
+
+// A singleton that enables optionally falling back onto the legacy driver
+static char DRIVER_PATH[45] = "/sys/bus/pci/drivers/proc_thermal_pci";
 
 static int get_resource0_size(char *path, unsigned long long *start,
                               unsigned long long *end);
@@ -21,6 +24,7 @@ int prepare_meta(meta_t *meta) {
     printf("Search for device... ");
     char *device_path = find_rapl_mmio();
     if (!device_path) {
+        printf("no\n");
         fprintf(stderr, "Failed to find a suitable RAPL MMIO device! "
                         "Are you sure your system supports MMIO?\n");
         return -1;
@@ -119,10 +123,13 @@ int get_resource0_size(char *path, unsigned long long *start,
 char *find_rapl_mmio() {
     DIR *dir = opendir(DRIVER_PATH);
     if (!dir) {
-        fprintf(stderr, "Failed to open " DRIVER_PATH "! %s\n",
-                strerror(errno));
-        return NULL;
+        printf("Trying legacy driver... ");
+        strcpy(DRIVER_PATH, DRIVER_FALLBACK_PATH);
+        dir = opendir(DRIVER_PATH);
     }
+
+    if (!dir)
+        return NULL;
 
     struct dirent *ent;
     struct stat st;
@@ -143,8 +150,7 @@ char *find_rapl_mmio() {
         if (ent->d_type == DT_DIR)
             continue;
 
-        snprintf(path, sizeof(path), DRIVER_PATH "/%s",
-                 ent->d_name);
+        snprintf(path, sizeof(path), "%s/%s", DRIVER_PATH, ent->d_name);
 
         int res = lstat(path, &st);
         if (res && errno) {
